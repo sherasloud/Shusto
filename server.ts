@@ -1514,6 +1514,11 @@ app.get("/api/download-abb", (req, res) => {
   }
 });
 
+// Serve Google Search Console verification file directly
+app.get("/google10df0698df9a0a1a.html", (_req, res) => {
+  res.type("text/html").send("google-site-verification: google10df0698df9a0a1a.html");
+});
+
 // Serve static client assets and hot reload dev server dynamically
 async function startViteOrStaticServer() {
   if (!process.env.VERCEL) {
