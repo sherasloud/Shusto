@@ -21,7 +21,7 @@
       "destination": "/api/payment/cancel?userId=:userId"
     },
     {
-      "source": "/((?!api/|__/|google10df0698df9a0a1a\\.html).*)",
+      "source": "/((?!api/|__/|google10df0698df9a0a1a\\.html|sw\\.js|registerSW\\.js|manifest\\.|workbox-|pwa-|apple-touch-icon).*)",
       "destination": "/index.html"
     }
   ]

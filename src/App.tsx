@@ -32,6 +32,7 @@ import { Messages } from './components/Messages';
 import { BottomNav } from './components/BottomNav';
 import { Welcome } from './components/Welcome';
 import { ShopRegistration } from './components/ShopRegistration';
+import { OfflineIndicator } from './components/PWAInstallButton';
 import { collection, query, where, onSnapshot, doc, updateDoc, getDocs, limit, setDoc } from 'firebase/firestore';
 import { MEDICINE_PRESETS } from './constants/medicinesData';
 import { LAB_SERVICES_PRESETS, PHYSIO_SERVICES_PRESETS } from './constants';
@@ -672,6 +673,7 @@ export default function App() {
     <LanguageProvider>
       <AuthProvider>
         <AppContent />
+        <OfflineIndicator />
       </AuthProvider>
     </LanguageProvider>
   );

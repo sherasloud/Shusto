@@ -3,6 +3,7 @@ import { useAuth } from '../AuthContext';
 import { ShieldCheck, ExternalLink, AlertTriangle, Copy, Check, Mail, Key, Sparkles, Smartphone, UserCheck } from 'lucide-react';
 import firebaseConfig from '../../firebase-applet-config.json';
 import { isNativePlatform } from '../utils/api';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export function Login() {
   const { login, loginWithEmail, registerWithEmail, instantLogin, error: contextError } = useAuth();
@@ -100,10 +101,9 @@ export function Login() {
         <>
           <div className="inline-flex items-center justify-center w-24 h-24 bg-white rounded-2xl mb-6 overflow-hidden border border-slate-100 shadow-sm mx-auto">
             <img 
-              src="https://i.postimg.cc/HWMYLkGG/Image.jpg" 
+              src="/pwa-192x192.png" 
               alt="Shusto Logo" 
               className="w-full h-full object-cover rounded-xl"
-              referrerPolicy="no-referrer"
             />
           </div>
           <h1 className="text-3xl font-bold text-slate-900 mb-2">Shusto</h1>
@@ -167,6 +167,8 @@ export function Login() {
           )}
           <span>{isLoading ? 'সাইন ইন হচ্ছে...' : 'Continue with Google'}</span>
         </button>
+
+        <PWAInstallButton />
       </div>
 
       <div className={`mt-8 pt-4 border-t flex items-center justify-center gap-2 text-xs ${isAuthDomain ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-400'}`}>

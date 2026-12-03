@@ -29,6 +29,7 @@ import {
   Settings as SettingsIcon
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SidebarProps {
   activeTab: string;
@@ -102,10 +103,9 @@ export function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen }: SidebarP
           <div className="flex flex-col items-center gap-4 mb-10 px-2 text-center">
             <div className="w-20 h-20 bg-white border border-slate-100 rounded-[24px] flex items-center justify-center overflow-hidden shadow-sm group hover:shadow-md transition-shadow">
               <img 
-                src="https://i.postimg.cc/HWMYLkGG/Image.jpg" 
+                src="/pwa-192x192.png" 
                 alt="Shusto Logo" 
                 className="w-full h-full object-cover"
-                referrerPolicy="no-referrer"
               />
             </div>
             <div>
@@ -155,13 +155,14 @@ export function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen }: SidebarP
             ))}
           </nav>
 
-          <div className="mt-auto pt-6 border-t border-slate-100">
-            <div className="flex items-center gap-3 px-2 mb-6">
+          <div className="mt-auto pt-6 border-t border-slate-100 space-y-4">
+            <PWAInstallButton />
+            <div className="flex items-center gap-3 px-2">
               <div className="w-10 h-10 rounded-full border-2 border-sky-100 overflow-hidden bg-white shrink-0">
                 <img 
-                  src={user?.photoURL || "https://i.postimg.cc/HWMYLkGG/Image.jpg"} 
+                  src={user?.photoURL || "/pwa-192x192.png"} 
                   alt="Profile" 
-                  className={cn("w-full h-full object-cover", !user?.photoURL && "p-1.5 opacity-60")}
+                  className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"
                 />
               </div>
