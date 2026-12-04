@@ -1514,6 +1514,53 @@ app.get("/api/download-abb", (req, res) => {
   }
 });
 
+// Proxy Firebase Auth & Hosting helper paths (/__/*) for custom authDomain support (e.g., shusto.com)
+app.all("/__/*", async (req, res) => {
+  try {
+    const projectId = firebaseConfig?.projectId || "ai-studio-applet-webapp-3b366";
+    const targetUrl = `https://${projectId}.firebaseapp.com${req.originalUrl}`;
+    const headers: Record<string, string> = {};
+    for (const [key, val] of Object.entries(req.headers)) {
+      const lower = key.toLowerCase();
+      if (["host", "connection", "content-length", "accept-encoding"].includes(lower)) continue;
+      if (typeof val === "string") headers[key] = val;
+      else if (Array.isArray(val)) headers[key] = val.join(", ");
+    }
+
+    let bodyPayload: any = undefined;
+    if (!["GET", "HEAD"].includes(req.method.toUpperCase()) && req.body !== undefined) {
+      const ct = String(req.headers["content-type"] || "").toLowerCase();
+      if (ct.includes("application/x-www-form-urlencoded") && typeof req.body === "object" && !Buffer.isBuffer(req.body)) {
+        bodyPayload = new URLSearchParams(req.body as Record<string, string>).toString();
+      } else {
+        bodyPayload = req.body;
+      }
+    }
+
+    const upstream = await axios.request({
+      method: req.method as any,
+      url: targetUrl,
+      headers,
+      data: bodyPayload,
+      responseType: "arraybuffer",
+      maxRedirects: 0,
+      validateStatus: () => true,
+      timeout: 15000,
+    });
+
+    res.status(upstream.status);
+    for (const [key, val] of Object.entries(upstream.headers)) {
+      const lower = key.toLowerCase();
+      if (["transfer-encoding", "content-encoding", "content-length"].includes(lower)) continue;
+      if (val !== undefined) res.setHeader(key, val as any);
+    }
+    return res.send(Buffer.from(upstream.data));
+  } catch (err: any) {
+    console.error("[FIREBASE AUTH PROXY] Error:", err?.message || err);
+    return res.status(502).send("Auth proxy error");
+  }
+});
+
 // Serve Google Search Console verification file directly
 app.get("/google10df0698df9a0a1a.html", (_req, res) => {
   res.type("text/html").send("google-site-verification: google10df0698df9a0a1a.html");

@@ -39,6 +39,54 @@ import { LAB_SERVICES_PRESETS, PHYSIO_SERVICES_PRESETS } from './constants';
 import { db } from './firebase';
 import { AlertCircle, Phone, PhoneOff, Video, Shield, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+
+function AuthHandlerRecovery() {
+  const [stalled, setStalled] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const recover = async () => {
+      try {
+        const key = 'shusto_sw_auth_recovered';
+        const alreadyTried = sessionStorage.getItem(key) === window.location.href;
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          if (regs.length > 0 && !alreadyTried) {
+            sessionStorage.setItem(key, window.location.href);
+            await Promise.all(regs.map((r) => r.unregister()));
+            window.location.reload();
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Auth handler SW recovery notice:', e);
+      }
+      setTimeout(() => {
+        if (active) setStalled(true);
+      }, 2500);
+    };
+    recover();
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white p-6">
+      <div className="text-center max-w-xs space-y-3">
+        <div className="w-8 h-8 border-2 border-sky-500 border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-xs text-slate-300">Authenticating...</p>
+        {stalled && (
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-2 px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold rounded-xl cursor-pointer"
+          >
+            পুনরায় চেষ্টা করুন (Retry)
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 import { 
   startIncomingCallAlert, 
   stopIncomingCallAlert, 
@@ -385,14 +433,7 @@ function AppContent() {
   };
 
   if (window.location.pathname.startsWith('/__/')) {
-    return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">
-        <div className="text-center">
-          <div className="w-8 h-8 border-2 border-sky-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-          <p className="text-xs text-slate-400">Authenticating...</p>
-        </div>
-      </div>
-    );
+    return <AuthHandlerRecovery />;
   }
 
   const isAuthDomain = window.location.hostname === 'auth.shusto.com';
