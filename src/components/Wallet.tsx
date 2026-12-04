@@ -34,6 +34,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { cn } from "../lib/utils";
+import { SSLCommerzModal } from "./SSLCommerzModal";
 
 interface Transaction {
   id: string;
@@ -99,6 +100,7 @@ export function Wallet() {
     return null;
   });
   const [gatewayRedirectUrl, setGatewayRedirectUrl] = useState<string | null>(null);
+  const [sslGatewayUrl, setSslGatewayUrl] = useState<string | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>(() => {
     if (!user) return [];
     try {
@@ -902,6 +904,17 @@ export function Wallet() {
           </div>
         </div>
       )}
+
+      {/* SSLCommerz In-App iFrame Modal */}
+      <SSLCommerzModal
+        isOpen={Boolean(sslGatewayUrl)}
+        gatewayUrl={sslGatewayUrl || ""}
+        onClose={() => setSslGatewayUrl(null)}
+        onSuccess={() => {
+          setSslGatewayUrl(null);
+          window.location.reload();
+        }}
+      />
     </div>
   );
 }
