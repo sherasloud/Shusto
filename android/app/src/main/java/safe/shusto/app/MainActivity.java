@@ -1,4 +1,4 @@
-package org.shusto.app;
+package safe.shusto.app;
 
 import com.getcapacitor.BridgeActivity;
 

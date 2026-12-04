@@ -3601,8 +3601,8 @@ export function AdminDashboard() {
               <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 space-y-2">
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Application ID</p>
                 <div className="flex items-center justify-between">
-                  <p className="font-mono font-bold text-slate-800 text-lg">org.shusto.app</p>
-                  <button onClick={() => copyToClipboard('org.shusto.app', 'appid')} className="text-slate-400 hover:text-sky-600">
+                  <p className="font-mono font-bold text-slate-800 text-lg">safe.shusto.app</p>
+                  <button onClick={() => copyToClipboard('safe.shusto.app', 'appid')} className="text-slate-400 hover:text-sky-600">
                     {copiedField === 'appid' ? <CheckCircle2 size={16} className="text-emerald-500" /> : <Copy size={16} />}
                   </button>
                 </div>

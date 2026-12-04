@@ -1,5 +1,5 @@
 {
-	"appId": "org.shusto.app",
+	"appId": "safe.shusto.app",
 	"appName": "Shusto",
 	"webDir": "dist",
 	"server": {

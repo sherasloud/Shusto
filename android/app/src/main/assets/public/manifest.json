@@ -1,23 +1,31 @@
 {
+  "id": "/",
   "name": "Shusto - Your Telehealth Companion",
   "short_name": "Shusto",
-  "description": "Access doctors, medicines, and lab tests from anywhere.",
+  "description": "Book doctors, video consultations, medicines, and lab tests across Bangladesh.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#10b981",
+  "theme_color": "#009cff",
   "icons": [
     {
-      "src": "/logo.jpg",
+      "src": "/pwa-192x192.png",
       "sizes": "192x192",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/logo.jpg",
+      "src": "/pwa-512x512.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
