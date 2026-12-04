@@ -1702,12 +1702,15 @@ app.post(["/api/payment/init", "/direct-api/payment/init", "/payment/init"], asy
   const tran_id = (0, import_uuid.v4)();
   const { store_id, store_passwd } = getSSLCommerzCredentials();
   console.log(`[PAYMENT_INIT] Initiating for user ${userId}, amount ${amount}, store: ${store_id}`);
-  const clientBaseUrl = incomingClientBaseUrl || getRealExternalBaseUrl(req, incomingClientBaseUrl);
+  let clientBaseUrl = incomingClientBaseUrl || getRealExternalBaseUrl(req, incomingClientBaseUrl);
+  if (clientBaseUrl.includes("localhost") || clientBaseUrl.includes("127.0.0.1") || clientBaseUrl.includes("applet")) {
+    clientBaseUrl = "https://shusto.com";
+  }
   let cleanBaseUrl = clientBaseUrl;
   if (cleanBaseUrl.endsWith("/")) {
     cleanBaseUrl = cleanBaseUrl.slice(0, -1);
   }
-  if (!cleanBaseUrl.startsWith("https://") && !cleanBaseUrl.includes("localhost") && !cleanBaseUrl.includes("127.0.0.1")) {
+  if (!cleanBaseUrl.startsWith("https://")) {
     cleanBaseUrl = "https://" + cleanBaseUrl.replace(/^http:\/\//i, "");
   }
   const data = {

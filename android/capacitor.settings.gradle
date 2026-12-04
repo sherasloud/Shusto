@@ -3,3 +3,9 @@ include ':capacitor-android'
 def nodeCapDir = new File(settingsDir, '../node_modules/@capacitor/android/capacitor')
 def localCapDir = new File(settingsDir, 'capacitor-android')
 project(':capacitor-android').projectDir = new File(nodeCapDir, 'build.gradle').exists() ? nodeCapDir : localCapDir
+
+include ':capacitor-community-http'
+project(':capacitor-community-http').projectDir = new File('../node_modules/@capacitor-community/http/android')
+
+include ':capacitor-browser'
+project(':capacitor-browser').projectDir = new File('../node_modules/@capacitor/browser/android')

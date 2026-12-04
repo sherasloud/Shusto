@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { GoogleAuthProvider, signInWithPopup, signInWithRedirect } from 'firebase/auth';
 import { ShieldCheck, AlertTriangle, RefreshCw, X } from 'lucide-react';
 import { auth, googleProvider } from '../firebase';
+import { isNativePlatform } from '../utils/api';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export function LoginModal({ isOpen, onClose, onSuccess }: LoginModalProps) {
     setIsLoading(true);
     setErrorMsg(null);
     try {
+      // Direct clean popup sign-in without double redirection
       const result = await signInWithPopup(auth, googleProvider);
       if (result?.user) {
         onSuccess();

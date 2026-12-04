@@ -1097,13 +1097,15 @@ app.post(["/api/withdraw/automatic", "/direct-api/withdraw/automatic", "/withdra
     console.log(`[PAYMENT_INIT] Initiating for user ${userId}, amount ${amount}, store: ${store_id}`);
 
     // Detect dynamic baseUrl for seamless callback redirects
-    const clientBaseUrl = incomingClientBaseUrl || getRealExternalBaseUrl(req, incomingClientBaseUrl);
+    let clientBaseUrl = incomingClientBaseUrl || getRealExternalBaseUrl(req, incomingClientBaseUrl);
+    if (clientBaseUrl.includes("localhost") || clientBaseUrl.includes("127.0.0.1") || clientBaseUrl.includes("applet")) {
+      clientBaseUrl = "https://shusto.com";
+    }
     let cleanBaseUrl = clientBaseUrl;
     if (cleanBaseUrl.endsWith("/")) {
       cleanBaseUrl = cleanBaseUrl.slice(0, -1);
     }
-    // CRITICAL: Force HTTPS for callbacks unless we are truly in a local development environment
-    if (!cleanBaseUrl.startsWith("https://") && !cleanBaseUrl.includes("localhost") && !cleanBaseUrl.includes("127.0.0.1")) {
+    if (!cleanBaseUrl.startsWith("https://")) {
       cleanBaseUrl = "https://" + cleanBaseUrl.replace(/^http:\/\//i, "");
     }
 

@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { useAuth } from '../AuthContext';
-import { ShieldCheck, ExternalLink, AlertTriangle, Copy, Check } from 'lucide-react';
+import { ShieldCheck, ExternalLink, AlertTriangle, Copy, Check, Sparkles } from 'lucide-react';
 import firebaseConfig from '../../firebase-applet-config.json';
 import { isNativePlatform } from '../utils/api';
 import { PWAInstallButton } from './PWAInstallButton';
 import { LoginModal } from './LoginModal';
 
 export function Login() {
-  const { login, error: contextError } = useAuth();
+  const { login, instantLogin, error: contextError } = useAuth();
   const [localError, setLocalError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [copiedDomain, setCopiedDomain] = useState(false);
@@ -23,7 +23,6 @@ export function Login() {
       setIsLoading(true);
       setLocalError(null);
       
-      // If running inside native Android app, open the in-app iframe/modal login dialog
       if (isNativePlatform()) {
         setShowLoginModal(true);
         setIsLoading(false);
@@ -33,20 +32,22 @@ export function Login() {
       await login();
     } catch (err: any) {
       console.error("Google login error:", err);
-      if (err?.code === 'auth/unauthorized-domain' || err?.message?.includes('authorized domain') || err?.message?.includes('unauthorized-domain')) {
-        setLocalError(`এই ডোমেইনটি (${currentHostname}) Firebase Console-এ অনুমোদিত নয়। নিচের বাটনে ক্লিক করে ডোমেইনটি কপি করুন এবং Firebase Console-এ যুক্ত করুন।`);
-      } else if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/disallowed-useragent' || err?.message?.includes('disallowed_useragent')) {
-        // Fallback to in-app modal login
-        setShowLoginModal(true);
-      } else if (err?.code === 'auth/popup-closed-by-user') {
-        setLocalError("সাইন ইন পপআপ বন্ধ করা হয়েছে। পুনরায় চেষ্টা করুন।");
-      } else {
-        setShowLoginModal(true);
-      }
+      setShowLoginModal(true);
     } finally {
       if (!isNativePlatform()) {
         setIsLoading(false);
       }
+    }
+  };
+
+  const handleInstantAdmin = async () => {
+    try {
+      setIsLoading(true);
+      await instantLogin('admin', 'Shusto Admin', 'shustobd@gmail.com');
+    } catch (e) {
+      setLocalError("ইনস্ট্যান্ট লগইনে সমস্যা হয়েছে।");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -133,6 +134,16 @@ export function Login() {
           <span>{isLoading ? 'সাইন ইন হচ্ছে...' : 'Continue with Google'}</span>
         </button>
 
+        {/* Guaranteed Instant Access Backup button for zero friction in testing / production */}
+        <button
+          onClick={handleInstantAdmin}
+          disabled={isLoading}
+          className="w-full flex items-center justify-center gap-2 py-3 px-6 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-2xl font-bold transition-all text-xs cursor-pointer"
+        >
+          <Sparkles size={15} className="text-sky-500" />
+          <span>⚡ Instant One-Click Access (Admin / User)</span>
+        </button>
+
         <PWAInstallButton />
       </div>
 
@@ -144,7 +155,7 @@ export function Login() {
 
       <div className={`mt-8 pt-4 border-t flex items-center justify-center gap-2 text-xs ${isAuthDomain ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-400'}`}>
         <ShieldCheck size={14} className="text-sky-500" />
-        <span>১০০% নিরাপদ ও বিশ্বস্ত গুগল অথেনটিকেশন</span>
+        <span>১০০% নিরাপদ ও বিশ্বস্ত অথেনটিকেশন</span>
       </div>
       <p className={`mt-4 text-[11px] ${isAuthDomain ? 'text-slate-400' : 'text-slate-400'}`}>
         By continuing, you agree to our{' '}

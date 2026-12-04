@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { X, ExternalLink, ShieldCheck, RefreshCw } from 'lucide-react';
+import { Browser } from '@capacitor/browser';
+import { isNativePlatform } from '../utils/api';
 
 interface SSLCommerzModalProps {
   isOpen: boolean;
@@ -12,6 +14,41 @@ export function SSLCommerzModal({ isOpen, gatewayUrl, onClose, onSuccess }: SSLC
   const [loading, setLoading] = useState(true);
 
   if (!isOpen || !gatewayUrl) return null;
+
+  // On native Android/iOS app, use Capacitor Browser (Chrome Custom Tabs / SFSafariViewController) inside the app seamlessly
+  React.useEffect(() => {
+    if (isNativePlatform() && gatewayUrl) {
+      Browser.open({ url: gatewayUrl, toolbarColor: '#0f172a' }).catch(() => {});
+    }
+  }, [gatewayUrl]);
+
+  if (isNativePlatform()) {
+    return (
+      <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+        <div className="bg-white rounded-3xl p-6 text-center max-w-xs space-y-4 shadow-2xl">
+          <div className="w-12 h-12 bg-sky-50 text-sky-500 rounded-full flex items-center justify-center mx-auto">
+            <ShieldCheck size={24} />
+          </div>
+          <h3 className="font-bold text-slate-900 text-base">SSLCommerz পেমেন্ট ব্রাউজার</h3>
+          <p className="text-xs text-slate-500">আপনার মোবাইল ব্রাউজারে সিকিউর পেমেন্ট উইন্ডো খোলা হয়েছে। পেমেন্ট সম্পন্ন করে অ্যাপে ফিরে আসুন।</p>
+          <div className="flex gap-2">
+            <button
+              onClick={() => Browser.open({ url: gatewayUrl, toolbarColor: '#0f172a' }).catch(() => {})}
+              className="flex-1 py-3 bg-sky-500 text-white font-bold rounded-xl text-xs"
+            >
+              আবার খুলুন
+            </button>
+            <button
+              onClick={onClose}
+              className="flex-1 py-3 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs"
+            >
+              বন্ধ করুন
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-[300] flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
