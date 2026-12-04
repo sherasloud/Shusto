@@ -33,6 +33,8 @@ import { BottomNav } from './components/BottomNav';
 import { Welcome } from './components/Welcome';
 import { ShopRegistration } from './components/ShopRegistration';
 import { OfflineIndicator } from './components/PWAInstallButton';
+import { NativeAuthBridge, isNativeAppAuthRelay } from './components/NativeAuthBridge';
+import { isNativePlatform } from './utils/api';
 import { collection, query, where, onSnapshot, doc, updateDoc, getDocs, limit, setDoc } from 'firebase/firestore';
 import { MEDICINE_PRESETS } from './constants/medicinesData';
 import { LAB_SERVICES_PRESETS, PHYSIO_SERVICES_PRESETS } from './constants';
@@ -709,6 +711,14 @@ export default function App() {
       }
     } catch (e) {}
   }, []);
+
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/__/')) {
+    return <AuthHandlerRecovery />;
+  }
+
+  if (!isNativePlatform() && isNativeAppAuthRelay()) {
+    return <NativeAuthBridge />;
+  }
 
   const content = (
     <LanguageProvider>

@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
-import { User, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, GoogleAuthProvider, signInAnonymously, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { User, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, signOut, GoogleAuthProvider, signInAnonymously, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc, query, where, collection, getDocs, deleteDoc, onSnapshot, addDoc } from 'firebase/firestore';
 import { auth, db, googleProvider, twitterProvider, appleProvider } from './firebase';
 import { safeStorage } from './utils/safeStorage';
+import { isNativePlatform } from './utils/api';
 
 interface UserProfile {
   uid: string;
@@ -62,57 +63,129 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (e) {}
   }, [user]);
 
-  useEffect(() => {
-    // Process redirect sign-in result if returning from Google redirect flow
-    getRedirectResult(auth).then(async (res) => {
-      if (res?.user) {
-        console.log("Logged in via redirect successfully for:", res.user.email);
-        const fbUser = res.user;
-        const email = fbUser.email?.toLowerCase().trim() || null;
-        const isDefaultAdmin = email === 'shustobd@gmail.com';
-        const isHardcodedDoctor = email === 'monsurhelal86@gmail.com';
-        const profileName = email === 'shustobd@gmail.com' ? 'Shusto' : (fbUser.displayName || email?.split('@')[0] || 'Shusto');
-        const profile: UserProfile = {
-          uid: fbUser.uid,
-          displayName: profileName,
-          email: email,
-          photoURL: fbUser.photoURL || null,
-          role: isDefaultAdmin ? 'admin' : (isHardcodedDoctor ? 'doctor' : 'user'),
-        };
-        
-        const userRef = doc(db, 'users', fbUser.uid);
-        const userDoc = await getDoc(userRef);
-        
-        if (userDoc.exists()) {
-          const existingData = userDoc.data() as UserProfile;
-          setUser(existingData);
-          safeStorage.setItem('shusto_user_cache', JSON.stringify(existingData));
-        } else {
-          setUser(profile);
-          safeStorage.setItem('shusto_user_cache', JSON.stringify(profile));
-        }
-        
-        safeStorage.setItem('hasSeenWelcome', 'true');
+  const applySignedInUser = async (fbUser: User) => {
+    const email = fbUser.email?.toLowerCase().trim() || null;
+    const isDefaultAdmin = email === 'shustobd@gmail.com';
+    const isHardcodedDoctor = email === 'monsurhelal86@gmail.com';
+    const profileName = email === 'shustobd@gmail.com' ? 'Shusto' : (fbUser.displayName || email?.split('@')[0] || 'Shusto');
+    const profile: UserProfile = {
+      uid: fbUser.uid,
+      displayName: profileName,
+      email: email,
+      photoURL: fbUser.photoURL || null,
+      role: isDefaultAdmin ? 'admin' : (isHardcodedDoctor ? 'doctor' : 'user'),
+    };
+
+    const userRef = doc(db, 'users', fbUser.uid);
+    const userDoc = await getDoc(userRef);
+
+    if (userDoc.exists()) {
+      const existingData = userDoc.data() as UserProfile;
+      setUser(existingData);
+      safeStorage.setItem('shusto_user_cache', JSON.stringify(existingData));
+    } else {
+      setUser(profile);
+      safeStorage.setItem('shusto_user_cache', JSON.stringify(profile));
+      setDoc(userRef, profile, { merge: true }).catch((e) => {
+        console.warn("User profile background write warning:", e);
+      });
+    }
+
+    safeStorage.setItem('hasSeenWelcome', 'true');
+    setLoading(false);
+    setError(null);
+  };
+
+  const processNativeAuthCallbackUrl = async (rawUrl: string) => {
+    if (!rawUrl || (!rawUrl.includes('id_token=') && !rawUrl.includes('access_token=') && !rawUrl.includes('error='))) {
+      return;
+    }
+    try {
+      setLoading(true);
+      setError(null);
+      const hashPart = rawUrl.includes('#') ? rawUrl.split('#')[1] : '';
+      const queryPart = rawUrl.includes('?') ? rawUrl.split('?')[1].split('#')[0] : '';
+      const hashParams = new URLSearchParams(hashPart);
+      const queryParams = new URLSearchParams(queryPart);
+
+      const errParam = hashParams.get('error') || queryParams.get('error');
+      if (errParam) {
+        setError(decodeURIComponent(errParam));
         setLoading(false);
-        setError(null);
+        return;
       }
-    }).catch((err) => {
-      const msg = err?.message || String(err || '');
-      const code = err?.code || '';
-      if (
-        code === 'auth/missing-initial-state' ||
-        code === 'auth/invalid-continue-uri' ||
-        code === 'auth/argument-error' ||
-        msg.includes('missing initial state') ||
-        msg.includes('invalid-continue-uri') ||
-        msg.includes('sessionStorage')
-      ) {
-        // Benign error when no redirect flow was active or storage is partitioned
-        console.log("Firebase getRedirectResult note:", msg);
-      } else {
-        console.warn("Redirect sign in result note:", msg);
+
+      const idToken = hashParams.get('id_token') || queryParams.get('id_token');
+      const accessToken = hashParams.get('access_token') || queryParams.get('access_token');
+      if (!idToken && !accessToken) {
+        setLoading(false);
+        return;
       }
-    });
+
+      const credential = GoogleAuthProvider.credential(idToken || null, accessToken || null);
+      const result = await signInWithCredential(auth, credential);
+      await applySignedInUser(result.user);
+    } catch (err: any) {
+      console.error("Native auth callback sign-in error:", err);
+      setError(err?.message || "গুগল সাইন ইন সম্পন্ন করতে সমস্যা হয়েছে। দয়া করে আবার চেষ্টা করুন।");
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const checkPendingNativeAuth = () => {
+      try {
+        const pending = (window as any).ShustoNativeAuth?.consumePendingAuthUrl?.();
+        if (pending && typeof pending === 'string' && pending.length > 0) {
+          processNativeAuthCallbackUrl(pending);
+        }
+      } catch (e) {}
+    };
+
+    const handleNativeAuthEvent = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (detail && typeof detail === 'string') {
+        try {
+          (window as any).ShustoNativeAuth?.consumePendingAuthUrl?.();
+        } catch (err) {}
+        processNativeAuthCallbackUrl(detail);
+      }
+    };
+
+    checkPendingNativeAuth();
+    window.addEventListener('shusto-native-auth', handleNativeAuthEvent);
+    window.addEventListener('focus', checkPendingNativeAuth);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        checkPendingNativeAuth();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    // Only process redirect sign-in result on real web origins (avoids missing initial state inside native WebView)
+    if (!isNativePlatform()) {
+      getRedirectResult(auth).then(async (res) => {
+        if (res?.user) {
+          console.log("Logged in via redirect successfully for:", res.user.email);
+          await applySignedInUser(res.user);
+        }
+      }).catch((err) => {
+        const msg = err?.message || String(err || '');
+        const code = err?.code || '';
+        if (
+          code === 'auth/missing-initial-state' ||
+          code === 'auth/invalid-continue-uri' ||
+          code === 'auth/argument-error' ||
+          msg.includes('missing initial state') ||
+          msg.includes('invalid-continue-uri') ||
+          msg.includes('sessionStorage')
+        ) {
+          console.log("Firebase getRedirectResult note:", msg);
+        } else {
+          console.warn("Redirect sign in result note:", msg);
+        }
+      });
+    }
 
     let unsubProfile: (() => void) | null = null;
 
@@ -199,6 +272,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => {
+      window.removeEventListener('shusto-native-auth', handleNativeAuthEvent);
+      window.removeEventListener('focus', checkPendingNativeAuth);
+      document.removeEventListener('visibilitychange', handleVisibility);
       unsubscribeAuth();
       if (unsubProfileRef.current) {
         unsubProfileRef.current();
@@ -274,45 +350,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async () => {
     setError(null);
+    const nativeBridge = typeof window !== 'undefined' ? (window as any).ShustoNativeAuth : null;
+    if (nativeBridge && typeof nativeBridge.openExternalAuth === 'function') {
+      nativeBridge.openExternalAuth('https://shusto.com/?native_app_auth=1');
+      return;
+    }
+
     try {
       console.log("Starting Google login via popup flow...");
       const result = await signInWithPopup(auth, googleProvider);
       console.log("Login result obtained for:", result.user.email);
-      
-      const fbUser = result.user;
-      const email = fbUser.email?.toLowerCase().trim() || null;
-      const isDefaultAdmin = email === 'shustobd@gmail.com';
-      const isHardcodedDoctor = email === 'monsurhelal86@gmail.com';
-      
-      const immediateProfile: UserProfile = {
-        uid: fbUser.uid,
-        displayName: fbUser.displayName || (email ? email.split('@')[0] : 'User'),
-        email: email,
-        photoURL: fbUser.photoURL || null,
-        role: isDefaultAdmin ? 'admin' : (isHardcodedDoctor ? 'doctor' : 'user'),
-      };
-      
-      const userRef = doc(db, 'users', fbUser.uid);
-      const userDoc = await getDoc(userRef);
-      
-      if (userDoc.exists()) {
-        const existingData = userDoc.data() as UserProfile;
-        setUser(existingData);
-        safeStorage.setItem('shusto_user_cache', JSON.stringify(existingData));
-      } else {
-        setUser(immediateProfile);
-        safeStorage.setItem('shusto_user_cache', JSON.stringify(immediateProfile));
-        setDoc(userRef, immediateProfile, { merge: true }).catch(e => {
-          console.warn("User profile background write warning:", e);
-        });
-      }
-      
-      safeStorage.setItem('hasSeenWelcome', 'true');
-      setLoading(false);
-      setError(null);
+      await applySignedInUser(result.user);
     } catch (err: any) {
       console.warn("Google popup login error:", err);
-      if (err?.code === 'auth/unauthorized-domain') {
+      if (err?.code === 'auth/unauthorized-domain' && !isNativePlatform()) {
         console.log("Popup unauthorized-domain error. Trying signInWithRedirect as fallback...");
         try {
           await signInWithRedirect(auth, googleProvider);
