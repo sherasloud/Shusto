@@ -1,23 +1,18 @@
 import React, { useState } from 'react';
 import { useAuth } from '../AuthContext';
-import { ShieldCheck, ExternalLink, AlertTriangle, Copy, Check, Mail, Key, Sparkles, Smartphone, UserCheck } from 'lucide-react';
+import { ShieldCheck, ExternalLink, AlertTriangle, Copy, Check } from 'lucide-react';
 import firebaseConfig from '../../firebase-applet-config.json';
 import { isNativePlatform } from '../utils/api';
 import { PWAInstallButton } from './PWAInstallButton';
+import { LoginModal } from './LoginModal';
 
 export function Login() {
-  const { login, loginWithEmail, registerWithEmail, instantLogin, error: contextError } = useAuth();
+  const { login, error: contextError } = useAuth();
   const [localError, setLocalError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [copiedDomain, setCopiedDomain] = useState(false);
-  const [showEmailAuth, setShowEmailAuth] = useState(false);
-  const [isRegistering, setIsRegistering] = useState(false);
-  
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
+  const [showLoginModal, setShowLoginModal] = useState(false);
 
-  const isNative = isNativePlatform();
   const error = localError || contextError;
   const currentHostname = typeof window !== 'undefined' ? window.location.hostname : '';
   const isUnauthorizedDomain = error?.includes('authorized') || error?.includes('অনুমোদিত') || error?.includes('unauthorized-domain');
@@ -27,61 +22,31 @@ export function Login() {
     try {
       setIsLoading(true);
       setLocalError(null);
+      
+      // If running inside native Android app, open the in-app iframe/modal login dialog
+      if (isNativePlatform()) {
+        setShowLoginModal(true);
+        setIsLoading(false);
+        return;
+      }
+
       await login();
     } catch (err: any) {
       console.error("Google login error:", err);
       if (err?.code === 'auth/unauthorized-domain' || err?.message?.includes('authorized domain') || err?.message?.includes('unauthorized-domain')) {
         setLocalError(`এই ডোমেইনটি (${currentHostname}) Firebase Console-এ অনুমোদিত নয়। নিচের বাটনে ক্লিক করে ডোমেইনটি কপি করুন এবং Firebase Console-এ যুক্ত করুন।`);
-      } else if (err?.code === 'auth/popup-blocked') {
-        setLocalError("ব্রাউজার গুগল সাইন ইন পপআপ ব্লক করেছে। ইন-অ্যাপ ইমেইল লগইন বা ইনস্ট্যান্ট ডেমো লগইন ব্যবহার করুন।");
-      } else if (err?.code === 'auth/disallowed-useragent' || err?.message?.includes('disallowed_useragent')) {
-        setLocalError("অ্যান্ড্রয়েড ইন-অ্যাপ ব্রাউজারে (WebView) গুগল পপআপ সাপোর্ট করে না। দয়া করে ইমেইল/পাসওয়ার্ড অথবা ইনস্ট্যান্ট এক্সেস ব্যবহার করুন।");
+      } else if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/disallowed-useragent' || err?.message?.includes('disallowed_useragent')) {
+        // Fallback to in-app modal login
+        setShowLoginModal(true);
       } else if (err?.code === 'auth/popup-closed-by-user') {
         setLocalError("সাইন ইন পপআপ বন্ধ করা হয়েছে। পুনরায় চেষ্টা করুন।");
       } else {
-        setLocalError(err?.message || "গুগল লগইন সম্পন্ন করতে সমস্যা হয়েছে। ইমেইল লগইন বিকল্প চেষ্টা করতে পারেন।");
+        setShowLoginModal(true);
       }
     } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleEmailAuthSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !password) {
-      setLocalError("দয়া করে সঠিক ইমেইল ও পাসওয়ার্ড দিন।");
-      return;
-    }
-    try {
-      setIsLoading(true);
-      setLocalError(null);
-      if (isRegistering) {
-        if (!name.trim()) {
-          setLocalError("দয়া করে আপনার নাম লিখুন।");
-          setIsLoading(false);
-          return;
-        }
-        await registerWithEmail(email, password, name);
-      } else {
-        await loginWithEmail(email, password);
+      if (!isNativePlatform()) {
+        setIsLoading(false);
       }
-    } catch (err: any) {
-      console.error("Email auth error:", err);
-      setLocalError(err?.message || "ইমেইল অথেনটিকেশন ব্যর্থ হয়েছে। দয়া করে আবার চেষ্টা করুন।");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleQuickDemoAccess = async () => {
-    try {
-      setIsLoading(true);
-      setLocalError(null);
-      await instantLogin('user', 'Shusto App User', 'user@shusto.com');
-    } catch (err: any) {
-      setLocalError("ইনস্ট্যান্ট এক্সেসে সমস্যা হয়েছে।");
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -171,6 +136,12 @@ export function Login() {
         <PWAInstallButton />
       </div>
 
+      <LoginModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+        onSuccess={() => window.location.reload()}
+      />
+
       <div className={`mt-8 pt-4 border-t flex items-center justify-center gap-2 text-xs ${isAuthDomain ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-400'}`}>
         <ShieldCheck size={14} className="text-sky-500" />
         <span>১০০% নিরাপদ ও বিশ্বস্ত গুগল অথেনটিকেশন</span>
@@ -192,4 +163,3 @@ export function Login() {
     </div>
   );
 }
-
