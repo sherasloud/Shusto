@@ -101,7 +101,7 @@ export function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen }: SidebarP
       )}>
         <div className="h-full flex flex-col p-6">
           <div className="flex flex-col items-center gap-4 mb-10 px-2 text-center">
-            <div className="w-20 h-20 bg-white border border-slate-100 rounded-[24px] flex items-center justify-center overflow-hidden shadow-sm group hover:shadow-md transition-shadow">
+            <div className="w-20 h-20 rounded-[24px] flex items-center justify-center overflow-hidden shadow-sm group hover:shadow-md transition-shadow">
               <img 
                 src="/pwa-192x192.png" 
                 alt="Shusto Logo" 

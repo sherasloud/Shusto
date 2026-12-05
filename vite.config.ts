@@ -54,7 +54,7 @@ export default defineConfig(({ mode }) => {
             /^\/__\//,
             /^\/google10df0698df9a0a1a\.html$/,
           ],
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           globIgnores: ['assets/aistudio/**', 'app-icon-1024.png', 'shusto-store-icon-512.png'],
           runtimeCaching: [

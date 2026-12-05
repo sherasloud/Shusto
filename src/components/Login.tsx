@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { useAuth } from '../AuthContext';
-import { ShieldCheck, ExternalLink, AlertTriangle, Copy, Check, Sparkles } from 'lucide-react';
+import { ShieldCheck, ExternalLink, AlertTriangle, Copy, Check } from 'lucide-react';
 import firebaseConfig from '../../firebase-applet-config.json';
 import { isNativePlatform } from '../utils/api';
 import { PWAInstallButton } from './PWAInstallButton';
 import { LoginModal } from './LoginModal';
 
 export function Login() {
-  const { login, instantLogin, error: contextError } = useAuth();
+  const { login, error: contextError } = useAuth();
   const [localError, setLocalError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [copiedDomain, setCopiedDomain] = useState(false);
@@ -40,17 +40,6 @@ export function Login() {
     }
   };
 
-  const handleInstantAdmin = async () => {
-    try {
-      setIsLoading(true);
-      await instantLogin('admin', 'Shusto Admin', 'shustobd@gmail.com');
-    } catch (e) {
-      setLocalError("ইনস্ট্যান্ট লগইনে সমস্যা হয়েছে।");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const handleCopyDomain = () => {
     if (typeof navigator !== 'undefined' && currentHostname) {
       navigator.clipboard.writeText(currentHostname);
@@ -65,11 +54,11 @@ export function Login() {
     <div className="w-full text-center max-w-sm mx-auto">
       {!isAuthDomain && (
         <>
-          <div className="inline-flex items-center justify-center w-24 h-24 bg-white rounded-2xl mb-6 overflow-hidden border border-slate-100 shadow-sm mx-auto">
+          <div className="inline-flex items-center justify-center w-24 h-24 rounded-3xl mb-6 overflow-hidden mx-auto shadow-md">
             <img 
               src="/pwa-192x192.png" 
               alt="Shusto Logo" 
-              className="w-full h-full object-cover rounded-xl"
+              className="w-full h-full object-cover"
             />
           </div>
           <h1 className="text-3xl font-bold text-slate-900 mb-2">Shusto</h1>
@@ -119,7 +108,7 @@ export function Login() {
         <button
           onClick={handleGoogleLogin}
           disabled={isLoading}
-          className="w-full flex items-center justify-center gap-3 py-3.5 px-6 bg-slate-900 hover:bg-slate-800 disabled:opacity-70 text-white border border-slate-800 rounded-2xl font-bold shadow-md hover:shadow-lg active:scale-[0.98] transition-all text-sm cursor-pointer"
+          className="w-full flex items-center justify-center gap-3 py-3.5 px-6 bg-slate-900 hover:bg-slate-800 disabled:opacity-70 text-white rounded-2xl font-bold shadow-md hover:shadow-lg active:scale-[0.98] transition-all text-sm cursor-pointer"
         >
           {isLoading ? (
             <div className="w-5 h-5 border-2 border-slate-600 border-t-white rounded-full animate-spin"></div>
@@ -134,16 +123,6 @@ export function Login() {
           <span>{isLoading ? 'সাইন ইন হচ্ছে...' : 'Continue with Google'}</span>
         </button>
 
-        {/* Guaranteed Instant Access Backup button for zero friction in testing / production */}
-        <button
-          onClick={handleInstantAdmin}
-          disabled={isLoading}
-          className="w-full flex items-center justify-center gap-2 py-3 px-6 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-2xl font-bold transition-all text-xs cursor-pointer"
-        >
-          <Sparkles size={15} className="text-sky-500" />
-          <span>⚡ Instant One-Click Access (Admin / User)</span>
-        </button>
-
         <PWAInstallButton />
       </div>
 
@@ -153,11 +132,11 @@ export function Login() {
         onSuccess={() => window.location.reload()}
       />
 
-      <div className={`mt-8 pt-4 border-t flex items-center justify-center gap-2 text-xs ${isAuthDomain ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-400'}`}>
+      <div className="mt-8 pt-3 flex items-center justify-center gap-2 text-xs text-slate-400">
         <ShieldCheck size={14} className="text-sky-500" />
         <span>১০০% নিরাপদ ও বিশ্বস্ত অথেনটিকেশন</span>
       </div>
-      <p className={`mt-4 text-[11px] ${isAuthDomain ? 'text-slate-400' : 'text-slate-400'}`}>
+      <p className="mt-4 text-[11px] text-slate-400">
         By continuing, you agree to our{' '}
         <a 
           href="/Privacy" 

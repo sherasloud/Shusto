@@ -48,7 +48,7 @@ export function LoginModal({ isOpen, onClose, onSuccess }: LoginModalProps) {
 
   return (
     <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-sm bg-white rounded-[32px] p-8 shadow-2xl border border-slate-100 text-center space-y-6">
+      <div className="relative w-full max-w-sm bg-white rounded-[32px] p-8 shadow-2xl text-center space-y-6">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors"
@@ -56,7 +56,7 @@ export function LoginModal({ isOpen, onClose, onSuccess }: LoginModalProps) {
           <X size={20} />
         </button>
 
-        <div className="inline-flex items-center justify-center w-20 h-20 bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm mx-auto">
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl overflow-hidden shadow-sm mx-auto">
           <img src="/pwa-192x192.png" alt="Shusto" className="w-full h-full object-cover" />
         </div>
 
@@ -93,7 +93,7 @@ export function LoginModal({ isOpen, onClose, onSuccess }: LoginModalProps) {
           <span>{isLoading ? 'সাইন ইন হচ্ছে...' : 'Continue with Google'}</span>
         </button>
 
-        <div className="pt-3 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+        <div className="pt-2 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
           <ShieldCheck size={13} className="text-sky-500" />
           <span>১০০% নিরাপদ ও বিশ্বস্ত অথেনটিকেশন</span>
         </div>

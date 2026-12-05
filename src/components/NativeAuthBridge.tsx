@@ -109,8 +109,8 @@ export function NativeAuthBridge() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="max-w-sm w-full bg-white rounded-3xl shadow-xl p-8 text-center border border-slate-100 space-y-5">
-        <div className="inline-flex items-center justify-center w-20 h-20 bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm mx-auto">
+      <div className="max-w-sm w-full bg-white rounded-3xl shadow-xl p-8 text-center space-y-5">
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl overflow-hidden shadow-sm mx-auto">
           <img src="/pwa-192x192.png" alt="Shusto" className="w-full h-full object-cover" />
         </div>
 
@@ -162,7 +162,7 @@ export function NativeAuthBridge() {
           </button>
         )}
 
-        <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+        <div className="pt-2 flex items-center justify-between text-[11px] text-slate-400">
           <span className="inline-flex items-center gap-1">
             <ShieldCheck size={13} className="text-sky-500" />
             Secure OAuth

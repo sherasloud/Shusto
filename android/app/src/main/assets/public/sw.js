@@ -1,1 +1,166 @@
-if(!self.define){let e,s={};const n=(n,i)=>(n=new URL(n+".js",i).href,s[n]||new Promise(s=>{if("document"in self){const e=document.createElement("script");e.src=n,e.onload=s,document.head.appendChild(e)}else e=n,importScripts(n),s()}).then(()=>{let e=s[n];if(!e)throw new Error(`Module ${n} didn’t register its module`);return e}));self.define=(i,c)=>{const o=e||("document"in self?document.currentScript.src:"")||location.href;if(s[o])return;let a={};const r=e=>n(e,o),l={module:{uri:o},exports:a,require:r};s[o]=Promise.all(i.map(e=>l[e]||r(e))).then(e=>(c(...e),a))}}define(["./workbox-835c8c05"],function(e){"use strict";self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:"shusto-logo.png",revision:"dff776df4bef951cdc095ae9b3b46aa5"},{url:"pwa-maskable-512x512.png",revision:"91e56a49283cf56d8759cb2de799dce1"},{url:"pwa-512x512.png",revision:"dff776df4bef951cdc095ae9b3b46aa5"},{url:"pwa-192x192.png",revision:"b0e7b4b21065cb857a2ce014de8c55ef"},{url:"index.html",revision:"327d10385b5816b7e9b13e523a38fea5"},{url:"icon-512.png",revision:"dff776df4bef951cdc095ae9b3b46aa5"},{url:"icon-192.png",revision:"b0e7b4b21065cb857a2ce014de8c55ef"},{url:"google10df0698df9a0a1a.html",revision:"9d001f7b63870b7221293272bd8fbe87"},{url:"apple-touch-icon.png",revision:"0c2ccf0f36f8a8c069b478547760073c"},{url:"app-icon-512.png",revision:"dff776df4bef951cdc095ae9b3b46aa5"},{url:"assets/workbox-window.prod.es5-BBnX5xw4.js",revision:null},{url:"assets/web-v2-HKMMI.js",revision:null},{url:"assets/purify.es-C5sFdLyp.js",revision:null},{url:"assets/index.es-C7Z56Jyq.js",revision:null},{url:"assets/index-DEcY2jjo.js",revision:null},{url:"assets/index-CcByp4_C.css",revision:null},{url:"apple-touch-icon.png",revision:"0c2ccf0f36f8a8c069b478547760073c"},{url:"pwa-192x192.png",revision:"b0e7b4b21065cb857a2ce014de8c55ef"},{url:"pwa-512x512.png",revision:"dff776df4bef951cdc095ae9b3b46aa5"},{url:"pwa-maskable-512x512.png",revision:"91e56a49283cf56d8759cb2de799dce1"},{url:"manifest.webmanifest",revision:"406857750445ecd0a79430676eec5432"}],{}),e.cleanupOutdatedCaches(),e.registerRoute(new e.NavigationRoute(e.createHandlerBoundToURL("index.html"),{denylist:[/^\/api\//,/^\/direct-api\//,/^\/__\//,/^\/google10df0698df9a0a1a\.html$/]})),e.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i,new e.CacheFirst({cacheName:"google-fonts-cache",plugins:[new e.ExpirationPlugin({maxEntries:10,maxAgeSeconds:31536e3}),new e.CacheableResponsePlugin({statuses:[0,200]})]}),"GET"),e.registerRoute(/^https:\/\/fonts\.gstatic\.com\/.*/i,new e.CacheFirst({cacheName:"gstatic-fonts-cache",plugins:[new e.ExpirationPlugin({maxEntries:10,maxAgeSeconds:31536e3}),new e.CacheableResponsePlugin({statuses:[0,200]})]}),"GET")});
+/**
+ * Copyright 2018 Google Inc. All Rights Reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// If the loader is already loaded, just stop.
+if (!self.define) {
+  let registry = {};
+
+  // Used for `eval` and `importScripts` where we can't get script URL by other means.
+  // In both cases, it's safe to use a global var because those functions are synchronous.
+  let nextDefineUri;
+
+  const singleRequire = (uri, parentUri) => {
+    uri = new URL(uri + ".js", parentUri).href;
+    return registry[uri] || (
+      
+        new Promise(resolve => {
+          if ("document" in self) {
+            const script = document.createElement("script");
+            script.src = uri;
+            script.onload = resolve;
+            document.head.appendChild(script);
+          } else {
+            nextDefineUri = uri;
+            importScripts(uri);
+            resolve();
+          }
+        })
+      
+      .then(() => {
+        let promise = registry[uri];
+        if (!promise) {
+          throw new Error(`Module ${uri} didn’t register its module`);
+        }
+        return promise;
+      })
+    );
+  };
+
+  self.define = (depsNames, factory) => {
+    const uri = nextDefineUri || ("document" in self ? document.currentScript.src : "") || location.href;
+    if (registry[uri]) {
+      // Module is already loading or loaded.
+      return;
+    }
+    let exports = {};
+    const require = depUri => singleRequire(depUri, uri);
+    const specialDeps = {
+      module: { uri },
+      exports,
+      require
+    };
+    registry[uri] = Promise.all(depsNames.map(
+      depName => specialDeps[depName] || require(depName)
+    )).then(deps => {
+      factory(...deps);
+      return exports;
+    });
+  };
+}
+define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
+
+  self.skipWaiting();
+  workbox.clientsClaim();
+  /**
+   * The precacheAndRoute() method efficiently caches and responds to
+   * requests for URLs in the manifest.
+   * See https://goo.gl/S9QRab
+   */
+  workbox.precacheAndRoute([{
+    "url": "shusto-logo.png",
+    "revision": "538eec3cb19d7bf1fd6052207b9f33c2"
+  }, {
+    "url": "pwa-maskable-512x512.png",
+    "revision": "d529326a0397b0265fec620921505fb2"
+  }, {
+    "url": "pwa-512x512.png",
+    "revision": "8adb6abbe3e64d6d88012c373ff1e7b1"
+  }, {
+    "url": "pwa-192x192.png",
+    "revision": "4958f07bffeb444b85ef544e8abae814"
+  }, {
+    "url": "index.html",
+    "revision": "a717d0eb49a203839ef40da9dd85ee44"
+  }, {
+    "url": "icon-512.png",
+    "revision": "538eec3cb19d7bf1fd6052207b9f33c2"
+  }, {
+    "url": "icon-192.png",
+    "revision": "16616853d4a4314f0ad7ec8adae73386"
+  }, {
+    "url": "google10df0698df9a0a1a.html",
+    "revision": "9d001f7b63870b7221293272bd8fbe87"
+  }, {
+    "url": "apple-touch-icon.png",
+    "revision": "065f58b8a1112c4eebb93f291dcaed5a"
+  }, {
+    "url": "app-icon-512.png",
+    "revision": "538eec3cb19d7bf1fd6052207b9f33c2"
+  }, {
+    "url": "assets/workbox-window.prod.es5-BBnX5xw4.js",
+    "revision": null
+  }, {
+    "url": "assets/web-pUbvm0UN.js",
+    "revision": null
+  }, {
+    "url": "assets/purify.es-C5sFdLyp.js",
+    "revision": null
+  }, {
+    "url": "assets/index.es-BsTMgUEN.js",
+    "revision": null
+  }, {
+    "url": "assets/index-CcByp4_C.css",
+    "revision": null
+  }, {
+    "url": "assets/index-C-zigUoI.js",
+    "revision": null
+  }, {
+    "url": "apple-touch-icon.png",
+    "revision": "065f58b8a1112c4eebb93f291dcaed5a"
+  }, {
+    "url": "pwa-192x192.png",
+    "revision": "4958f07bffeb444b85ef544e8abae814"
+  }, {
+    "url": "pwa-512x512.png",
+    "revision": "8adb6abbe3e64d6d88012c373ff1e7b1"
+  }, {
+    "url": "pwa-maskable-512x512.png",
+    "revision": "d529326a0397b0265fec620921505fb2"
+  }, {
+    "url": "manifest.webmanifest",
+    "revision": "406857750445ecd0a79430676eec5432"
+  }], {});
+  workbox.cleanupOutdatedCaches();
+  workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
+    denylist: [/^\/api\//, /^\/direct-api\//, /^\/__\//, /^\/google10df0698df9a0a1a\.html$/]
+  }));
+  workbox.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i, new workbox.CacheFirst({
+    "cacheName": "google-fonts-cache",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 10,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+  workbox.registerRoute(/^https:\/\/fonts\.gstatic\.com\/.*/i, new workbox.CacheFirst({
+    "cacheName": "gstatic-fonts-cache",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 10,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+
+}));
